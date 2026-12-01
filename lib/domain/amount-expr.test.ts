@@ -1,5 +1,22 @@
 import { describe, expect, it } from "vitest"
-import { evalAmount, isExpression } from "@/lib/domain/amount-expr"
+import { amountChars, evalAmount, isExpression } from "@/lib/domain/amount-expr"
+
+describe("amountChars", () => {
+  it("drops letters but keeps what an amount or a sum is written with", () => {
+    expect(amountChars("116,62asd")).toBe("116,62")
+    expect(amountChars("(45+30)/2 x 3 × 1 ÷ 2 − 1")).toBe(
+      "(45+30)/2 x 3 × 1 ÷ 2 − 1"
+    )
+    expect(amountChars("1'234.56")).toBe("1'234.56")
+    expect(amountChars("45,–")).toBe("45,–")
+  })
+
+  it("keeps the number of a pasted amount that names its currency", () => {
+    expect(evalAmount(amountChars("EUR 12,30"))).toBe(1230)
+    expect(evalAmount(amountChars("1 234,50 €"))).toBe(123450)
+    expect(evalAmount(amountChars("12,30 euroa"))).toBe(1230)
+  })
+})
 
 describe("evalAmount", () => {
   it("leaves a plain amount to parseAmount", () => {

@@ -6,7 +6,7 @@ import { useFormatters } from "@/components/lang-provider"
 import { Button } from "@/components/ui/button"
 import { FieldDescription } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { evalAmount, isExpression } from "@/lib/domain/amount-expr"
+import { amountChars, evalAmount, isExpression } from "@/lib/domain/amount-expr"
 import { ambiguousAmount, formatMoneyPlain } from "@/lib/domain/money"
 import { cn } from "@/lib/utils"
 
@@ -19,7 +19,8 @@ type Props = Omit<React.ComponentProps<typeof Input>, "type"> & {
  * An amount field with a calculator (§8.4). A sum such as `12,50*3+4` shows
  * its result under the field and is replaced by it on blur or Enter. A pasted
  * `1,234` is ambiguous (1,23 € or 1 234 €), so the field offers both readings
- * and never picks one.
+ * and never picks one. Characters no amount or sum is written with, such as
+ * letters, are dropped as they are typed or pasted (`amountChars`).
  *
  * It works controlled (`value`, `onChange`) and uncontrolled (`defaultValue`).
  * A replacement is written to the element and announced with a bubbling
@@ -72,7 +73,16 @@ export function AmountInput({
       }}
       className={cn("tabular text-right", euro && "pr-8", className)}
       onChange={(e) => {
-        setTyped(e.target.value)
+        const el = e.target
+        const kept = amountChars(el.value)
+        if (kept !== el.value) {
+          /* The caret moves back by the characters dropped before it. */
+          const caret = el.selectionStart ?? el.value.length
+          const at = amountChars(el.value.slice(0, caret)).length
+          el.value = kept
+          el.setSelectionRange(at, at)
+        }
+        setTyped(el.value)
         onChange?.(e)
       }}
       onBlur={(e) => {

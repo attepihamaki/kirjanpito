@@ -100,6 +100,16 @@ export function evalAmount(input: string | null | undefined): Cents | null {
 }
 
 /**
+ * Drop every character an amount field does not take (§8.4): what is left is
+ * digits, the separators `, . ' ’`, spaces, the signs `+ - − –`, the
+ * operators `* / x X × ÷` and brackets. Letters and the euro sign go, so a
+ * pasted `EUR 12,30` or `12,30 €` keeps only its number, which reads the same.
+ */
+export function amountChars(input: string): string {
+  return input.replace(/[^\d.,'’\s  +\-−–*/xX×÷()]/g, "")
+}
+
+/**
  * True when the text holds an operator or a bracket beyond a leading minus,
  * that is, when the field would be read as a sum rather than as one amount.
  */

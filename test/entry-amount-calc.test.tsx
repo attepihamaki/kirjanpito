@@ -42,6 +42,12 @@ describe("amount calculator", () => {
     useBookStore.setState({ dialog: { kind: "none" } })
   })
 
+  it("drops letters typed into the amount", () => {
+    mount()
+    fireEvent.change(sum(), { target: { value: "116,62asd" } })
+    expect(sum().value).toBe("116,62")
+  })
+
   it("previews a sum and replaces it with the result on blur", () => {
     mount()
     fireEvent.change(sum(), { target: { value: "12,50*3" } })
