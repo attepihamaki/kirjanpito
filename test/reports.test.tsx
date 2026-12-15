@@ -151,6 +151,7 @@ describe("VatView", () => {
   })
 
   it("owes nothing for the months before the start month", () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 10, 11, 9, 0) })
     useBookStore.setState({ bookStart: "2026-10", vatIndex: 9 })
     mount(<VatView />)
 
@@ -162,6 +163,7 @@ describe("VatView", () => {
     expect(
       screen.queryByRole("button", { name: /Merkitse ilmoitetuksi/ })
     ).toBeNull()
+    vi.useRealTimers()
   })
 
   it("carries the VAT note", () => {
